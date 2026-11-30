@@ -97,6 +97,7 @@ eza
 bat
 lazygit
 restic
+fuse3
 btop
 ripgrep
 fd
