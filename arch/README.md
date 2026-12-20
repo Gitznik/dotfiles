@@ -4,7 +4,7 @@ Plain Arch + Hyprland, no Omarchy. Shared dotfiles (`zsh tmux nvim lazygit workm
 
 ## 1. Base install (archinstall)
 
-Boot the Arch ISO and run `archinstall`. Pick these, leave everything else at the default:
+Turn **Secure Boot off** in the BIOS first: the Arch ISO isn't signed for it and won't boot otherwise. Boot the Arch ISO and run `archinstall`. Pick these, leave everything else at the default:
 
 - **Disk:** the target disk (check with `lsblk`; never the daily driver's), **btrfs** with the default subvolumes, **encryption on** (LUKS; auto-login relies on the disk passphrase)
 - **Bootloader:** **Limine**, UKI off (snapshots then show up in the boot menu)
@@ -16,7 +16,7 @@ Boot the Arch ISO and run `archinstall`. Pick these, leave everything else at th
 
 Nothing to edit by hand afterwards: the bootstrap adds the boot splash (Plymouth hook, `quiet splash`) and the snapshot boot entries. The test VM does all of this from a config file: `archinstall --config user_configuration.json` (from `arch/vm/`), which also adds `openssh` + `sshd`. **Passwords aren't in the file:** in archinstall's menu set the user (Authentication) **and** the disk encryption password (Disk configuration > Disk encryption) before Install. Without the encryption password archinstall silently installs unencrypted; the bootstrap refuses to run on an unencrypted root.
 
-**Framework laptops** (the plan for all machines): update the BIOS first (`fwupdmgr update`, or Framework's USB updater). Set the battery charge limit (e.g. 80%) in the BIOS or with `framework_tool --charge-limit 80` (the bootstrap installs `framework-system` on Framework hardware): useful when the laptop lives docked. The Framework 16 keyboard/input modules get a udev rule for VIA/`qmk_hid`. Intel models get `thermald`, media drivers and `sof-firmware`; AMD models the Radeon Vulkan driver.
+**Framework laptops** (the plan for all machines): update the BIOS first (`fwupdmgr update`, or Framework's USB updater). Set the battery charge limit (e.g. 80%) in the BIOS or with `framework_tool --charge-limit 80` (the bootstrap installs `framework-system` on Framework hardware): useful when the laptop lives docked. The Framework 16 keyboard/input modules get a udev rule for VIA/`qmk_hid`. Every machine gets `sof-firmware` (harmless where unused). Intel models get `thermald` and media drivers; AMD models the Radeon Vulkan driver.
 
 Keep Wi-Fi passwords, SSH/GPG keys and tokens out of this repo. SSH keys live in Bitwarden: pull them from there on each machine (step 2), never copy them between machines or commit them.
 
