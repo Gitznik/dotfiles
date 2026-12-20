@@ -132,13 +132,13 @@ fi
 
 step "Hardware: GPU drivers, Framework tools"
 gpu=$(lspci | grep -iE 'vga|3d|display' || true)
-hw=()
+hw=(sof-firmware)
 if grep -qE 'Advanced Micro Devices|\[AMD' <<<"$gpu"; then
   hw+=(vulkan-radeon)
   [[ " ${profiles[*]} " == *" private "* ]] && hw+=(lib32-vulkan-radeon)
 fi
 if grep -q 'Intel Corporation' <<<"$gpu"; then
-  hw+=(vulkan-intel intel-media-driver libvpl vpl-gpu-rt sof-firmware)
+  hw+=(vulkan-intel intel-media-driver libvpl vpl-gpu-rt)
   [[ " ${profiles[*]} " == *" private "* ]] && hw+=(lib32-vulkan-intel)
   # Intel laptops: thermald (Framework recommends it on Intel models).
   ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && hw+=(thermald)
