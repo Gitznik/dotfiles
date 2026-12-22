@@ -112,6 +112,8 @@ cmd_init() {
 
 cmd_run() {
   load
+  # The timer often fires right on resume, seconds before the network is back.
+  for _ in {1..24}; do reachable && break; sleep 5; done
   if ! reachable; then
     echo "backup: $reach_host not reachable (away from home?), skipping"; exit 0
   fi
