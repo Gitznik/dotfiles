@@ -78,7 +78,7 @@ done
 yay -S --needed --noconfirm --answerdiff None --answerclean None --removemake "${apps[@]}"
 
 # Real dirs first, so stow links files inside them instead of folding whole dirs into the repo.
-mkdir -p "$HOME"/.config/{systemd/user,environment.d,backup,walker,elephant/menus,gtk-3.0,gtk-4.0,qt6ct} "$HOME"/.local/{bin,share,state} "$HOME"/.zsh
+mkdir -p "$HOME"/.config/{systemd/user,environment.d,backup,walker,elephant/menus,gtk-3.0,gtk-4.0,qt6ct,tmux} "$HOME"/.local/{bin,share,state} "$HOME"/.zsh
 
 step "Checking for config conflicts"
 if ! stow -n -d "$repo" -t "$HOME" "${common[@]}" 2>/tmp/bootstrap-stow.$$ ||
@@ -93,6 +93,11 @@ step "Linking dotfiles"
 # arch/ as a missing root package. Plain stow is idempotent; remove stale links with stow -D.
 stow -d "$repo" -t "$HOME" "${common[@]}"
 stow -d "$repo/arch/stow" -t "$HOME" "${desktop[@]}"
+
+step "tmux plugins (TPM)"
+tpm=$HOME/.config/tmux/plugins/tpm
+[[ -x $tpm/tpm ]] || git clone --depth 1 https://github.com/tmux-plugins/tpm "$tpm"
+"$tpm/bin/install_plugins"
 
 step "mise tools (global config)"
 mise install --yes

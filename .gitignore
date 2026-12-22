@@ -1,3 +1,5 @@
 # Local config backups (omarchy, manual edits)
 *.bak.[0-9]*
 *.omarchy-upgrade-to-quattro.*.bak
+# Installed by TPM (arch/bootstrap.sh)
+tmux/.config/tmux/plugins/
