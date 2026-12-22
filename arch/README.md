@@ -1,6 +1,6 @@
 # Arch workstation
 
-Plain Arch + Hyprland, no Omarchy. Shared dotfiles (`zsh tmux nvim lazygit workmux`) live at the repo root. The Arch-only desktop lives in `arch/stow/` (`hypr ghostty services swaylock screensaver waybar walker elephant tui screenshot notifications wallpaper theme`), plus `arch/etc/` for system files (greetd, tuigreet theme, Catppuccin console palette). The Omarchy machine keeps using `just stow-all` on `main` and never stows `arch/stow/`.
+Plain Arch + Hyprland, no Omarchy. Shared dotfiles (`zsh tmux herdr nvim lazygit workmux`) live at the repo root. The Arch-only desktop lives in `arch/stow/` (`hypr ghostty services swaylock screensaver waybar walker elephant tui screenshot notifications wallpaper theme`), plus `arch/etc/` for system files (greetd, tuigreet theme, Catppuccin console palette). The Omarchy machine keeps using `just stow-all` on `main` and never stows `arch/stow/`.
 
 ## 1. Base install (archinstall)
 
@@ -40,7 +40,7 @@ Apps come in three lists: `apps-shared.txt` (every machine), `apps-work.txt`, `a
 
 The bootstrap installs `packages-repo.txt` and `packages-aur.txt`, checks for conflicts with existing files, stows the shared and desktop packages, installs the greetd config, enables services and sets zsh as the login shell. If any file would be overwritten, it stops before changing anything. Rerunning it is safe.
 
-AUR packages (`packages-aur.txt`: walker, elephant and its providers, ttfx, zen-browser) are installed with yay, which the bootstrap installs first if missing. PKGBUILDs are not reviewed; the list prefers `-bin` packages that repackage upstream release binaries.
+AUR packages (`packages-aur.txt`: walker, elephant and its providers, ttfx, zen-browser, herdr) are installed with yay, which the bootstrap installs first if missing. PKGBUILDs are not reviewed; the list prefers `-bin` packages that repackage upstream release binaries.
 
 Reboot. After the LUKS passphrase, greetd logs you straight into Hyprland (via uwsm). After logging out, tuigreet asks for your password.
 
@@ -60,7 +60,7 @@ The VM needs a virtio GPU with 3D/GL acceleration, or Hyprland won't start. `jus
 - [ ] LUKS prompt shows the Gitznik Plymouth theme (Catppuccin Mocha, lock icon, password box); a wrong passphrase re-prompts
 - [ ] Boot: LUKS passphrase, then straight into Hyprland (no second password). Contour-line wallpaper, Catppuccin borders, no Hyprland logo or splash
 - [ ] Log out: tuigreet appears in Catppuccin colors (mauve border, date and time on top, `*` while typing the password), and logging back in works
-- [ ] `SUPER+RETURN` opens Ghostty (Catppuccin Mocha) with zsh, prompt and plugins and no startup errors; `tmux` starts
+- [ ] `SUPER+RETURN` opens Ghostty (Catppuccin Mocha) attached to Herdr, with zsh, prompt and plugins and no startup errors; `CTRL+HJKL` crosses nvim splits and Herdr panes; `tmux` starts from a plain Ghostty (`SUPER+D`)
 - [ ] `SUPER+D` opens walker and launches apps; `systemctl --user status elephant walker` shows both running
 - [ ] `SUPER+HJKL` focus, `SUPER+SHIFT+HJKL` swap, `SUPER+S` toggle split, `SUPER+T` float, `SUPER+F` fullscreen with no border, `SUPER+W` close
 - [ ] `SUPER+1…0` / `SUPER+SHIFT+1…0` switch and move windows across workspaces

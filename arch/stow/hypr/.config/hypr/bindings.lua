@@ -5,7 +5,7 @@ local function bind(keys, action, opts)
   hl.bind(keys, action, opts or {})
 end
 
-bind("SUPER + RETURN", "ghostty")
+bind("SUPER + RETURN", "ghostty -e herdr")
 bind("SUPER + D", hl.dsp.exec_cmd("walker"))
 bind("SUPER + E", "nautilus --new-window")
 bind("PRINT", hl.dsp.exec_cmd("$HOME/.local/bin/screenshot"))
