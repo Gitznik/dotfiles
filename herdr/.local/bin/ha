@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Herdr version of ta: attach to or create a workspace named after a directory.
+#   ha            attach to herdr (starts a workspace for $PWD if there are none)
+#   ha --start    workspace for $PWD
+#   ha <dir>      pick a project inside <dir>; new workspaces open nvim
+set -euo pipefail
+
+in_herdr() { [[ ${HERDR_ENV:-} == 1 ]]; }
+workspaces() { herdr workspace list 2>/dev/null; }
+
+ensure_server() {
+  workspaces >/dev/null && return
+  setsid herdr server </dev/null >/dev/null 2>&1 &
+  for _ in {1..50}; do
+    workspaces >/dev/null && return
+    sleep 0.1
+  done
+  echo "ha: herdr server didn't start" >&2
+  exit 1
+}
+
+target=${1:-}
+ensure_server
+
+if [[ -z $target ]]; then
+  in_herdr && { echo "ha: already in herdr; use ha --start or ha <dir>" >&2; exit 1; }
+  workspaces | jq -e '.result.workspaces | length > 0' >/dev/null && exec herdr
+  target=--start
+fi
+
+editor=0
+if [[ $target == --start ]]; then
+  path=$PWD
+else
+  name=$(find -L "$target" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort |
+    fzf --reverse --header="Select project from $(basename "$target") >") || exit 0
+  path=$(realpath -s "$target")/$name
+  editor=1
+fi
+label=$(basename "$path")
+
+id=$(workspaces | jq -r --arg l "$label" 'first(.result.workspaces[] | select(.label == $l) | .workspace_id) // empty')
+if [[ -n $id ]]; then
+  herdr workspace focus "$id" >/dev/null
+else
+  created=$(herdr workspace create --cwd "$path" --label "$label" --focus)
+  ((editor)) && herdr pane run "$(jq -r '.result.root_pane.pane_id' <<<"$created")" v >/dev/null
+fi
+
+in_herdr || exec herdr

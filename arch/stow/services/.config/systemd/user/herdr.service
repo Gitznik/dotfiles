@@ -1,0 +1,11 @@
+[Unit]
+Description=Herdr server (keeps sessions alive when the terminal closes)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/herdr server
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

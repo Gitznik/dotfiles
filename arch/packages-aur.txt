@@ -1,5 +1,6 @@
 # AUR. Installed by bootstrap.sh via yay (yay-bin is bootstrapped if missing).
 zen-browser-bin
+herdr-bin
 walker-bin
 elephant-bin
 elephant-desktopapplications-bin

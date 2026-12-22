@@ -5,10 +5,10 @@
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-common=(zsh tmux nvim lazygit workmux mise)
+common=(zsh tmux herdr nvim lazygit workmux mise)
 desktop=(hypr ghostty services swaylock screensaver waybar walker elephant tui screenshot notifications wallpaper theme backup)
 system_services=(NetworkManager.service bluetooth.service cups.socket avahi-daemon.service ufw.service power-profiles-daemon.service docker.socket plocate-updatedb.timer fstrim.timer systemd-oomd.service)
-user_services=(hyprpolkitagent.service hypridle.service elephant.service walker.service waybar.service dnd-on-screenshare.service crash-watch.service swaybg.service swayosd.service)
+user_services=(hyprpolkitagent.service hypridle.service elephant.service walker.service waybar.service dnd-on-screenshare.service crash-watch.service swaybg.service swayosd.service herdr.service)
 
 die() { echo "bootstrap: $*" >&2; exit 1; }
 step() { echo "==> $*"; }
@@ -78,7 +78,7 @@ done
 yay -S --needed --noconfirm --answerdiff None --answerclean None --removemake "${apps[@]}"
 
 # Real dirs first, so stow links files inside them instead of folding whole dirs into the repo.
-mkdir -p "$HOME"/.config/{systemd/user,environment.d,backup,walker,elephant/menus,gtk-3.0,gtk-4.0,qt6ct,tmux} "$HOME"/.local/{bin,share,state} "$HOME"/.zsh
+mkdir -p "$HOME"/.config/{systemd/user,environment.d,backup,walker,elephant/menus,gtk-3.0,gtk-4.0,qt6ct,tmux,herdr} "$HOME"/.local/{bin,share/nvim,state} "$HOME"/.zsh
 
 step "Checking for config conflicts"
 if ! stow -n -d "$repo" -t "$HOME" "${common[@]}" 2>/tmp/bootstrap-stow.$$ ||
@@ -98,6 +98,11 @@ step "tmux plugins (TPM)"
 tpm=$HOME/.config/tmux/plugins/tpm
 [[ -x $tpm/tpm ]] || git clone --depth 1 https://github.com/tmux-plugins/tpm "$tpm"
 "$tpm/bin/install_plugins"
+
+step "Herdr plugin: ctrl+hjkl across nvim splits and panes"
+nav_ref=7873100eb47212269005c693effb2a844986b30f   # pinned: reviewed at this commit
+herdr plugin list | grep -q "vim-herdr-navigation@$nav_ref" ||
+  herdr plugin install --yes --ref "$nav_ref" paulbkim-dev/vim-herdr-navigation
 
 step "mise tools (global config)"
 mise install --yes
