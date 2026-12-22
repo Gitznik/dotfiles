@@ -26,8 +26,9 @@ next_agent = "prefix+a"
 previous_agent = "prefix+shift+a"
 focus_agent = "prefix+alt+1..9"
 
-# Worktrees (new_worktree is prefix+shift+g by default)
-open_worktree = "prefix+alt+g"
+# Worktrees
+new_worktree = ["prefix+t", "prefix+shift+g"]
+open_worktree = "prefix+f"
 remove_worktree = "prefix+alt+x"
 
 # ctrl+l moves between panes
@@ -77,7 +78,8 @@ move_tab_previous = "alt+shift+left"
 move_tab_next = "alt+shift+right"
 
 # Sessions -> workspaces
-new_workspace = "prefix+shift+c"
+new_workspace = ["prefix+s", "prefix+shift+c"]
+settings = "prefix+shift+s"
 rename_workspace = "prefix+shift+r"
 close_workspace = "prefix+shift+k"
 previous_workspace = ["prefix+shift+p", "alt+up"]
