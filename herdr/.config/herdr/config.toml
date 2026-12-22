@@ -21,6 +21,18 @@ new_cwd = "follow"
 prefix = "ctrl+space"
 goto = ["prefix+g", "prefix+ctrl+j"]
 
+# Agents
+next_agent = "prefix+a"
+previous_agent = "prefix+shift+a"
+focus_agent = "prefix+alt+1..9"
+
+# Worktrees (new_worktree is prefix+shift+g by default)
+open_worktree = "prefix+alt+g"
+remove_worktree = "prefix+alt+x"
+
+# ctrl+l moves between panes
+clear_pane = "prefix+l"
+
 # Config and help
 reload_config = "prefix+q"
 help = "prefix+?"
