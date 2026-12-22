@@ -50,3 +50,7 @@ o.bind("SUPER + S", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + CTRL + S", "Toggle scratchpad", hl.dsp.workspace.toggle_special("scratchpad"))
 o.bind("SUPER + CTRL + K", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + E", "File manager", { launch = "nautilus --new-window" })
+
+-- Terminals always open in Herdr
+hl.unbind("SUPER + RETURN")
+o.bind("SUPER + RETURN", "Herdr", { omarchy = "terminal-herdr" })
