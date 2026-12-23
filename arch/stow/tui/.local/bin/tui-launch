@@ -1,12 +1,45 @@
 #!/usr/bin/env bash
 # tui-launch <command> [args...]: focus the floating TUI window for <command>, or open one.
-# Windows get class local.tui.<command>; hypr/looknfeel.lua floats and centers them.
+# Windows get class local.tui.<command>; hypr/popups.lua positions them.
 set -euo pipefail
 class="local.tui.$(basename "$1")"
 addr=$(hyprctl clients -j | jq -r --arg c "$class" '.[] | select(.class == $c) | .address' | head -n1)
 if [[ -n $addr ]]; then
   exec hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
 fi
+
+ghostty_options=()
+if [[ $class == local.tui.nmtui ]]; then
+  # Newt uses terminal color names. Mocha maps black to Surface 1; use
+  # the default text/base and map magenta to mauve for the focused controls.
+  colors=(
+    root=default,default
+    roottext=default,default
+    helpline=default,default
+    window=default,default
+    border=black,default
+    title=magenta,default
+    shadow=default,default
+    label=default,default
+    listbox=default,default
+    actlistbox=black,magenta
+    sellistbox=magenta,default
+    actsellistbox=black,magenta
+    button=default,black
+    actbutton=black,magenta
+    compactbutton=default,default
+    entry=default,black
+    disentry=lightgray,default
+    checkbox=default,default
+    actcheckbox=black,magenta
+    textbox=default,default
+    acttextbox=black,magenta
+    emptyscale=,black
+    fullscale=,magenta
+  )
+  ghostty_options=(--palette=5=#cba6f7 "--env=NEWT_COLORS=${colors[*]}")
+fi
+
 # Escape closes the popup; no close confirmation, so focus loss (hypr/popups.lua) closes it too.
 exec uwsm-app -- ghostty --class="$class" --confirm-close-surface=false \
-  --keybind=escape=close_surface -e "$@"
+  --keybind=escape=close_surface "${ghostty_options[@]}" -e "$@"

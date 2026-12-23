@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Apply a DNS preset to the active Wi-Fi profile without reconnecting.
+set -euo pipefail
+export LC_ALL=C
+
+fail() {
+  notify-send --urgency=critical 'Wi-Fi DNS' "$1"
+  exit 1
+}
+
+active_wifi() {
+  nmcli --terse --escape no --fields UUID,TYPE,DEVICE connection show --active |
+    awk -F: '$2 == "802-11-wireless" && $3 != "" {print $1 ":" $3}'
+}
+
+case ${1:-} in
+  automatic)
+    choice='Automatic (router)'
+    ipv4_dns='' ipv6_dns='' ignore_auto_dns=no
+    ;;
+  cloudflare)
+    choice=Cloudflare
+    ipv4_dns='1.1.1.1,1.0.0.1' ipv6_dns='2606:4700:4700::1111,2606:4700:4700::1001' ignore_auto_dns=yes
+    ;;
+  quad9)
+    choice=Quad9
+    ipv4_dns='9.9.9.9,149.112.112.112' ipv6_dns='2620:fe::fe,2620:fe::9' ignore_auto_dns=yes
+    ;;
+  *)
+    printf 'Usage: %s {automatic|cloudflare|quad9}\n' "${0##*/}" >&2
+    exit 2
+    ;;
+esac
+
+connection=$(active_wifi) || fail 'Could not read active connections from NetworkManager.'
+[[ -n $connection ]] || fail 'Connect to Wi-Fi before changing DNS.'
+[[ $connection != *$'\n'* ]] || fail 'More than one Wi-Fi connection is active.'
+IFS=: read -r uuid device <<< "$connection"
+
+methods=$(nmcli --get-values ipv4.method,ipv6.method connection show uuid "$uuid" 2>&1) ||
+  fail "Could not read the Wi-Fi profile: $methods"
+mapfile -t methods <<< "$methods"
+
+# NetworkManager rejects DNS addresses for disabled and link-local IP methods.
+settings=()
+if [[ $ignore_auto_dns == no || ${methods[0]} =~ ^(auto|manual)$ ]]; then
+  settings+=(ipv4.dns "$ipv4_dns" ipv4.ignore-auto-dns "$ignore_auto_dns")
+fi
+if [[ $ignore_auto_dns == no || ${methods[1]} =~ ^(auto|dhcp|manual|shared)$ ]]; then
+  settings+=(ipv6.dns "$ipv6_dns" ipv6.ignore-auto-dns "$ignore_auto_dns")
+fi
+((${#settings[@]})) || fail 'This Wi-Fi profile has no IP method that supports manual DNS.'
+
+current=$(active_wifi) || fail 'Could not read active connections from NetworkManager.'
+[[ $current == "$connection" ]] || fail 'The active Wi-Fi connection changed. Open the menu again.'
+error=$(nmcli connection modify uuid "$uuid" "${settings[@]}" 2>&1) ||
+  fail "Could not save DNS settings: $error"
+error=$(nmcli device reapply "$device" 2>&1) ||
+  fail "DNS was saved to the Wi-Fi profile. Reconnect to apply it: $error"
+notify-send 'Wi-Fi DNS' "Using $choice on $device."

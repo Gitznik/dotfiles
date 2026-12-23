@@ -9,6 +9,11 @@ hl.window_rule({
   move = { "(monitor_w-window_w-10)", "36" },
 })
 
+hl.window_rule({
+  match = { class = "local\\.tui\\.nmtui" },
+  size = { 620, 380 },
+})
+
 local popup = nil
 
 hl.on("window.active", function(window)

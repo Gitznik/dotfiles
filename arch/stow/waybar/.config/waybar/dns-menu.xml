@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkMenu" id="menu">
+    <child>
+      <object class="GtkMenuItem" id="sign-in">
+        <property name="label">Open Wi-Fi sign-in page</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="automatic">
+        <property name="label">Automatic (router)</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="cloudflare">
+        <property name="label">Cloudflare</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="quad9">
+        <property name="label">Quad9</property>
+      </object>
+    </child>
+  </object>
+</interface>
