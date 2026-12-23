@@ -1,0 +1,12 @@
+[Unit]
+Description=Open Wi-Fi captive portal sign-in pages
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/wifi-portal watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

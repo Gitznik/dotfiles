@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Show or toggle the NetworkManager home-vpn profile.
+set -euo pipefail
+export LC_ALL=C
+profile=home-vpn
+
+state() {
+  local active
+  active=$(nmcli --terse --escape no --fields STATE,NAME connection show --active) || return 1
+  case $'\n'$active$'\n' in
+    *$'\n'"activated:$profile"$'\n'*)  echo on ;;
+    *$'\n'"activating:$profile"$'\n'*) echo connecting ;;
+    *$'\n'"deactivating:$profile"$'\n'*) echo disconnecting ;;
+    *) echo off ;;
+  esac
+}
+
+case ${1:-} in
+  state) state ;;
+  status)
+    case $(state) in
+      on)  echo '{"text":"VPN on","class":"on","tooltip":"Home VPN connected. Click to disconnect."}' ;;
+      off) echo '{"text":"VPN off","class":"off","tooltip":"Home VPN disconnected. Click to connect."}' ;;
+      connecting) echo '{"text":"VPN …","tooltip":"Home VPN connecting."}' ;;
+      disconnecting) echo '{"text":"VPN …","tooltip":"Home VPN disconnecting."}' ;;
+      *) echo '{"text":"VPN ?","tooltip":"Could not read Home VPN status from NetworkManager."}' ;;
+    esac
+    ;;
+  toggle)
+    exec 9>"${XDG_RUNTIME_DIR:?}/home-vpn.lock"
+    flock -n 9 || exit 0
+    if ! current=$(state); then
+      notify-send 'Home VPN' 'Could not read active connections from NetworkManager.'
+      exit 1
+    fi
+    case $current in
+      on)  action=down ;;
+      off) action=up ;;
+      connecting|disconnecting) exit 0 ;;
+    esac
+    if ! error=$(nmcli --wait 30 connection "$action" id "$profile" 2>&1); then
+      notify-send 'Home VPN' "$error"
+      exit 1
+    fi
+    ;;
+  *) printf 'Usage: %s {state|status|toggle}\n' "${0##*/}" >&2; exit 2 ;;
+esac

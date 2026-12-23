@@ -52,6 +52,7 @@ tooltip {
 #custom-dnd,
 #bluetooth,
 #network,
+#custom-home-vpn,
 #wireplumber,
 #battery,
 #custom-system {
@@ -73,8 +74,13 @@ tooltip {
 #bluetooth.off,
 #bluetooth.disabled,
 #network.disconnected,
+#custom-home-vpn.off,
 #wireplumber.muted {
   color: @overlay0;
+}
+
+#custom-home-vpn.on {
+  color: @mauve;
 }
 
 #battery.warning:not(.charging) {

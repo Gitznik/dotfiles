@@ -1,7 +1,12 @@
 git:
   diffRenderers:
     - colorArg: always
-      command: delta -s --dark --paging=never --true-color=never --syntax-theme="Catppuccin Mocha"
+      command: |-
+        if command -v delta >/dev/null 2>&1; then
+          exec delta -s --dark --paging=never --true-color=never --syntax-theme="Catppuccin Mocha"
+        else
+          exec cat
+        fi
 customCommands:
   - key: 'F'
     command: 'git pull --rebase --autostash'

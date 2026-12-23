@@ -92,6 +92,11 @@ if [[ -f "$HOME/.config/secrets/shell.env" ]]; then
   envexport "$HOME/.config/secrets/shell.env"
 fi
 
+# Use Bitwarden's local SSH agent inside Herdr.
+if [[ -n ${HERDR_PANE_ID:-} && -z ${SSH_CONNECTION:-} ]]; then
+  export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+fi
+
 export PATH="$HOME/.local/bin:$PATH"
 command -v mise &>/dev/null && eval "$(mise activate zsh)"
 export PATH=/home/robert/.cargo/bin:$PATH

@@ -96,6 +96,7 @@ starship
 eza
 bat
 lazygit
+git-delta
 restic
 fuse3
 btop

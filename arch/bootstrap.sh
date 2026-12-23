@@ -8,7 +8,7 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 common=(zsh tmux herdr nvim lazygit workmux mise)
 desktop=(hypr ghostty services swaylock screensaver waybar walker elephant tui screenshot notifications wallpaper theme backup)
 system_services=(NetworkManager.service bluetooth.service cups.socket avahi-daemon.service ufw.service power-profiles-daemon.service docker.socket plocate-updatedb.timer fstrim.timer systemd-oomd.service)
-user_services=(hyprpolkitagent.service hypridle.service elephant.service walker.service waybar.service dnd-on-screenshare.service crash-watch.service swaybg.service swayosd.service herdr.service)
+user_services=(hyprpolkitagent.service hypridle.service elephant.service walker.service waybar.service wifi-portal.service dnd-on-screenshare.service crash-watch.service swaybg.service swayosd.service herdr.service)
 
 die() { echo "bootstrap: $*" >&2; exit 1; }
 step() { echo "==> $*"; }
@@ -78,7 +78,7 @@ done
 yay -S --needed --noconfirm --answerdiff None --answerclean None --removemake "${apps[@]}"
 
 # Real dirs first, so stow links files inside them instead of folding whole dirs into the repo.
-mkdir -p "$HOME"/.config/{systemd/user,environment.d,backup,walker,elephant/menus,gtk-3.0,gtk-4.0,qt6ct,tmux,herdr} "$HOME"/.local/{bin,share/nvim,state} "$HOME"/.zsh
+mkdir -p "$HOME"/.config/{systemd/user,environment.d,backup,walker,elephant/menus,gtk-3.0,gtk-4.0,qt6ct,tmux,herdr} "$HOME"/.local/{bin,share/nvim/site/plugin,state} "$HOME"/.zsh
 
 step "Checking for config conflicts"
 if ! stow -n -d "$repo" -t "$HOME" "${common[@]}" 2>/tmp/bootstrap-stow.$$ ||
@@ -239,6 +239,10 @@ if ! id -nG "$USER" | grep -qw docker; then
   echo "bootstrap: added $USER to the docker group (takes effect at next login)"
 fi
 systemctl --user enable "${user_services[@]}"
+if systemctl --user is-active --quiet graphical-session.target; then
+  systemctl --user start wifi-portal.service
+  systemctl --user try-restart waybar.service
+fi
 # Sockets are safe to start outside a session; the keyring is then reachable right away.
 systemctl --user enable --now gnome-keyring-daemon.socket
 # On a rerun inside a session: elephant only loads providers at startup, so new ones need a restart.

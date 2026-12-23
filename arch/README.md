@@ -79,6 +79,8 @@ The VM needs a virtio GPU with 3D/GL acceleration, or Hyprland won't start. `jus
 - [ ] Workspace buttons follow `SUPER+1…0` and switch on click
 - [ ] Bluetooth icon: click opens `bluetui` as a centered floating window; clicking again focuses it instead of opening a second one. Pair/connect a device (hardware)
 - [ ] Network icon: click opens `nmtui connect`; switching Wi-Fi works (hardware; the VM only has ethernet)
+- [ ] `VPN on` / `VPN off` shows whether NetworkManager's `home-vpn` profile is connected. Click to toggle it.
+- [ ] On captive Wi-Fi, the sign-in page opens in the default browser when NetworkManager detects the portal. If it doesn't open, turn off the home VPN, then right-click the network icon and choose **Open Wi-Fi sign-in page**. On `WIFIonICE` this opens Deutsche Bahn's login page; on other Wi-Fi it opens a plain HTTP page the portal can redirect. If you set a custom DNS provider on that Wi-Fi, try **Automatic (router)**. Reconnect the VPN after accepting the terms.
 - [ ] Audio icon: click opens `wiremix`, scroll changes volume, right-click mutes (icon dims)
 - [ ] Battery shows on laptops, is hidden in the VM
 - [ ] `SUPER+ESCAPE` and the power icon open the System menu; typing `lock`/`suspend` in `SUPER+D` finds the same entries. Lock, log out and reboot work from it
