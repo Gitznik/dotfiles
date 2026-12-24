@@ -1,6 +1,6 @@
 # Arch workstation
 
-Plain Arch + Hyprland, no Omarchy. Shared dotfiles (`zsh tmux herdr nvim lazygit workmux`) live at the repo root. The Arch-only desktop lives in `arch/stow/` (`hypr ghostty services swaylock screensaver waybar walker elephant tui screenshot notifications wallpaper theme`), plus `arch/etc/` for system files (greetd, tuigreet theme, Catppuccin console palette). The Omarchy machine keeps using `just stow-all` on `main` and never stows `arch/stow/`.
+Plain Arch + Hyprland, no Omarchy. Shared dotfiles (`zsh tmux herdr nvim lazygit workmux`) live at the repo root. The Arch-only desktop lives in `arch/stow/` (`hypr ghostty services swaylock screensaver waybar walker elephant tui screenshot notifications wallpaper theme`), plus `arch/etc/` for system files (greetd, tuigreet theme, Catppuccin console palette). Both setups use `main`: run `arch/bootstrap.sh` on plain Arch and `just stow-all` on Omarchy.
 
 ## 1. Base install (archinstall)
 
@@ -24,7 +24,7 @@ Keep Wi-Fi passwords, SSH/GPG keys and tokens out of this repo. SSH keys live in
 
 ```sh
 git clone https://github.com/Gitznik/dotfiles.git ~/dotfiles   # SSH keys aren't on the machine yet
-cd ~/dotfiles && git switch arch
+cd ~/dotfiles
 arch/bootstrap.sh work            # or: private, or: work private
 ```
 
